@@ -1,3 +1,5 @@
+import { projectionHistoryRows } from './projection-history'
+import { REVIEW_PROJECTION_ROWS, REVIEW_TRANSFORM_ROWS } from './review-seed'
 import type { EntryRow } from './types'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
@@ -740,4 +742,19 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "数据交付样例3"
     }
   ],
+}
+
+// 「投影参数」模块的台账在示例数据之外还带多版复核材料，见 review-seed.ts。
+for (const row of REVIEW_PROJECTION_ROWS) {
+  SEED_ROWS.projection.push(row)
+}
+for (const row of REVIEW_TRANSFORM_ROWS) {
+  SEED_ROWS.transform.push(row)
+}
+
+// 每个模块的初始数据；投影参数还带 3600 条不参加本批的历史旧版。
+export function seedRowsFor(key: string): EntryRow[] {
+  const rows = JSON.parse(JSON.stringify(SEED_ROWS[key] ?? [])) as EntryRow[]
+  if (key === 'projection') rows.push(...projectionHistoryRows())
+  return rows
 }
